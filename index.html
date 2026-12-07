@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f7f6f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>2027–2036 A股核心与全球对照 · 四维实证投研图谱</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -197,6 +200,45 @@
     </div>
   </footer>
 
+  <!-- 移动端原生底部毛玻璃导航栏（<= 768px 显示） -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" role="tablist" aria-label="移动端主导航">
+    <button class="mobile-nav-item is-active" data-mobile-view="atlas" role="tab" aria-selected="true" type="button">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
+        <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
+        <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
+        <rect x="13" y="13" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.8" />
+      </svg>
+      <span>图谱</span>
+    </button>
+    <button class="mobile-nav-item" data-mobile-view="matrix" role="tab" aria-selected="false" type="button">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 19.5H20M4.5 4V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="9.5" cy="13.5" r="2.2" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="15.5" cy="8.5" r="2.8" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="17.5" cy="15" r="1.8" fill="currentColor" />
+      </svg>
+      <span>矩阵</span>
+    </button>
+    <button class="mobile-nav-item" data-mobile-view="rotation" role="tab" aria-selected="false" type="button">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+      </svg>
+      <span>轮动</span>
+    </button>
+    <button class="mobile-nav-item" id="mobileCompareNavBtn" type="button">
+      <span class="mobile-nav-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 4.5H5.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H9M15 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H15M12 3v18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="mobile-nav-badge" id="mobileCompareBadge" hidden>0</span>
+      </span>
+      <span>对比</span>
+    </button>
+  </nav>
+
   <!-- 底部轻量对比浮动条 -->
   <div class="compare-dock" id="compareDock" hidden>
     <div class="compare-dock-inner">
@@ -212,7 +254,15 @@
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
   <aside class="dossier-drawer" id="dossierDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
     <div class="drawer-sticky-head">
-      <div class="drawer-head-left" id="drawerMarketTag"></div>
+      <div class="drawer-head-left">
+        <button class="mobile-back-btn" id="mobileBackDrawerBtn" type="button" aria-label="返回列表">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 5.5L8.5 12L15 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>返回</span>
+        </button>
+        <div id="drawerMarketTag" class="drawer-market-tag"></div>
+      </div>
       <div class="drawer-head-actions">
         <button class="btn-outline" id="drawerCompareBtn" type="button"></button>
         <button class="icon-close-btn" id="closeDrawerBtn" type="button" aria-label="关闭档案">

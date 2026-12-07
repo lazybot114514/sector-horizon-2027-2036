@@ -724,7 +724,7 @@
     `;
 
     const canvasWrap = document.getElementById('matrixCanvasWrap');
-    canvasWrap.innerHTML = svgHTML;
+    canvasWrap.innerHTML = `<div class="mobile-pan-hint">← 左右滑动查看完整象限矩阵 · 点击气泡看公司财报 →</div>${svgHTML}`;
 
     canvasWrap.querySelectorAll('.matrix-node').forEach((node) => {
       const id = node.dataset.matrixId;
@@ -1025,6 +1025,13 @@
         renderDrawerBody(ind);
       });
     });
+
+    const activeTabBtn = tabsBar.querySelector('.drawer-tab.is-active');
+    if (activeTabBtn) {
+      requestAnimationFrame(() => {
+        activeTabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
   }
 
   function renderDrawerBody(ind) {
@@ -1250,7 +1257,7 @@
         <section class="fin-overview-card">
           <div class="fin-overview-head">
             <h3>本行业核心标的 2025–2026 财报横向速览</h3>
-            <span>点击任意行直达下方深度拆解 · 右侧一键跳转实时 F10</span>
+            <span>点击任意标的直达下方深度拆解 · 右侧直达实时 F10</span>
           </div>
           <div class="fin-table-wrap">
             <table class="fin-table">
@@ -1298,6 +1305,39 @@
                   .join('')}
               </tbody>
             </table>
+          </div>
+          <div class="fin-mobile-list">
+            ${allCompanies
+              .map((c) => {
+                const deep = DEEP[c.ticker];
+                const anchorId = `comp-${c.ticker.replace(/[^a-zA-Z0-9]/g, '')}`;
+                return `
+                  <button type="button" class="fin-mobile-row" data-scroll-target="${anchorId}">
+                    <div class="fin-mobile-row-top">
+                      <div class="fin-mobile-name">
+                        <strong>${c.name.split('（')[0]}</strong>
+                        <span>${c.ticker}</span>
+                      </div>
+                      <span class="tier-mini-tag ${c.isLeader ? 'is-leader' : 'is-challenger'}">${c.isLeader ? '头部' : '新锐'}</span>
+                    </div>
+                    ${
+                      deep
+                        ? `
+                          <div class="fin-mobile-row-nums">
+                            <div><span>25营收/净利</span><strong>${deep.metrics[0].v} / ${deep.metrics[1].v}</strong></div>
+                            <div><span>26动向</span><strong>${deep.metrics[2].v}</strong></div>
+                          </div>
+                          <div class="fin-mobile-row-foot">
+                            <span class="signal-badge is-${deep.signal.tone}" style="padding:3px 10px;">${deep.signal.label}</span>
+                            <span class="fin-mobile-jump">深研 ↓</span>
+                          </div>
+                        `
+                        : `<div class="fin-mobile-row-foot"><span style="color:var(--ink-secondary);">${c.role}</span><span class="fin-mobile-jump">深研 ↓</span></div>`
+                    }
+                  </button>
+                `;
+              })
+              .join('')}
           </div>
         </section>
 
@@ -1420,6 +1460,11 @@
 
   function syncCompareUI() {
     document.getElementById('compareCountBadge').textContent = `${state.compareIds.length}/3`;
+    const mBadge = document.getElementById('mobileCompareBadge');
+    if (mBadge) {
+      mBadge.textContent = String(state.compareIds.length);
+      mBadge.hidden = state.compareIds.length === 0;
+    }
     renderAtlas();
     updateDrawerCompareButton();
 
@@ -1607,10 +1652,15 @@
     }
   }
 
-  function switchView(targetView) {
+  function switchView(targetView, scrollTopOnMobile = false) {
     state.view = targetView;
     document.querySelectorAll('.view-tab').forEach((btn) => {
       const active = btn.dataset.view === targetView;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.mobile-nav-item[data-mobile-view]').forEach((btn) => {
+      const active = btn.dataset.mobileView === targetView;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-selected', String(active));
     });
@@ -1626,6 +1676,9 @@
 
     if (targetView === 'matrix') renderMatrix();
     if (targetView === 'rotation') renderRotation();
+    if (scrollTopOnMobile && window.innerWidth <= 768) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   function init() {
@@ -1636,6 +1689,20 @@
     document.querySelectorAll('.view-tab').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
+
+    document.querySelectorAll('.mobile-nav-item[data-mobile-view]').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.mobileView, true));
+    });
+
+    const mobileCompareBtn = document.getElementById('mobileCompareNavBtn');
+    if (mobileCompareBtn) {
+      mobileCompareBtn.addEventListener('click', openCompareModal);
+    }
+
+    const mobileBackBtn = document.getElementById('mobileBackDrawerBtn');
+    if (mobileBackBtn) {
+      mobileBackBtn.addEventListener('click', closeDrawer);
+    }
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.search = e.target.value;
