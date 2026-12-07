@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027–2036 A股核心与全球对照 · 四维实证投研图谱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-wash" aria-hidden="true"></div>
+
+  <!-- 顶部轻盈玻璃导航 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <rect x="3" y="3" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M14 7V21M7 14H21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="14" cy="14" r="3" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">远景实证图谱</span>
+          <span class="brand-sub">A股为主 · 全球对照 · 2027–2036</span>
+        </div>
+      </div>
+
+      <nav class="view-switcher" role="tablist" aria-label="视图切换">
+        <button class="view-tab is-active" data-view="atlas" role="tab" aria-selected="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.75" />
+            <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.75" />
+            <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.75" />
+            <rect x="13" y="13" width="7.5" height="7.5" rx="2" stroke="currentColor" stroke-width="1.75" />
+          </svg>
+          <span>分市场图谱</span>
+        </button>
+        <button class="view-tab" data-view="matrix" role="tab" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 19.5H20M4.5 4V20" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            <circle cx="9.5" cy="13.5" r="2.2" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="15.5" cy="8.5" r="2.8" stroke="currentColor" stroke-width="1.75" />
+            <circle cx="17.5" cy="15" r="1.8" fill="currentColor" />
+          </svg>
+          <span>周期 × 格局矩阵</span>
+        </button>
+        <button class="view-tab" data-view="rotation" role="tab" aria-selected="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            <path d="M20 4.5V9.5H15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+          </svg>
+          <span>板块轮动时钟</span>
+        </button>
+      </nav>
+
+      <button class="compare-trigger" id="openCompareBtn" type="button">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 4.5H5.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H9M15 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H15M12 3v18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+        <span>横向对比</span>
+        <span class="compare-count" id="compareCountBadge">0/3</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首屏导语与四维方法论 -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-top">
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>2026 年 12 月实证基准 · A股 8 大核心主线 + 全球 6 大市场对照 · 含真实政策文号与头部/新锐分层</span>
+          </div>
+          <h1 class="hero-title">以 A 股为核心，有据可查的未来十年行业研报图谱</h1>
+          <p class="hero-lead">
+            拒绝空泛口号。每个行业档案均落到实处：挂载 2025–2026 年真实部委政策文件与量化目标，以四维标准严格区分「头部压舱公司」与「潜力破局新锐」，并同步给出单公司硬伤与证伪条件。
+          </p>
+        </div>
+
+        <div class="dimensions-grid" id="dimensionsStrip">
+          <!-- JS 渲染四维框架卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 市场筛选条（主阵地 A股 + 全球对照） -->
+    <section class="workspace-controls" id="marketControlsSection">
+      <div class="container">
+        <div class="market-tabs-wrap" role="tablist" aria-label="市场分类" id="marketTabs">
+          <!-- JS 渲染市场标签 -->
+        </div>
+
+        <div class="market-summary-banner" id="marketBanner">
+          <!-- JS 渲染当前市场定位与均分 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图一：分市场行业图谱 -->
+    <section class="view-panel is-visible" id="view-atlas">
+      <div class="container">
+        <div class="atlas-toolbar">
+          <div class="search-field">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.8" stroke="currentColor" stroke-width="1.75" />
+              <path d="M16.2 16.2L20.5 20.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="搜行业、公司名、股票代码或政策文号（如：北方华创、海博思创、丙类目录、942号、L3）"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="sort-controls">
+            <label for="sortSelect" class="sort-label">排序维度</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="composite">综合研究性价比</option>
+              <option value="cycle">行业周期位置</option>
+              <option value="landscape">竞争格局壁垒</option>
+              <option value="policy">政府政策确定性</option>
+              <option value="rotation">当前板块轮动赔率</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="result-meta" id="resultMeta"></div>
+
+        <div class="industry-grid" id="industryGrid">
+          <!-- JS 渲染宽松双列行业卡片 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图二：周期 × 格局 交互矩阵 -->
+    <section class="view-panel" id="view-matrix" hidden>
+      <div class="container">
+        <div class="matrix-shell">
+          <div class="matrix-header">
+            <div>
+              <h2 class="section-heading">周期位置 × 竞争格局 跨市场定位矩阵</h2>
+              <p class="section-sub">
+                横轴呈现行业所处周期阶段，纵轴呈现竞争格局与定价权，气泡大小代表政府政策确定性。悬停速览要点，点击任意气泡直接打开政策台账与头部/新锐公司档案。
+              </p>
+            </div>
+            <div class="matrix-legend" id="matrixLegend"></div>
+          </div>
+
+          <div class="matrix-canvas-wrap" id="matrixCanvasWrap">
+            <!-- JS 渲染高清零重叠 SVG 矩阵 -->
+          </div>
+
+          <div class="matrix-inspector" id="matrixInspector">
+            <!-- JS 渲染悬停/选中行业即时速览条 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图三：板块轮动与宏观节拍 -->
+    <section class="view-panel" id="view-rotation" hidden>
+      <div class="container">
+        <div class="rotation-header">
+          <h2 class="section-heading">跨市场板块轮动与宏观情景推演</h2>
+          <p class="section-sub">
+            结合国内「十五五」政策节奏、海外 AI 资本开支外溢与利率周期，切换下方四种情景，查看不同市场板块的领涨、接力与逆风分布，点击任意卡片直接下钻到政策文件与具体公司。
+          </p>
+        </div>
+
+        <div class="regime-selector" id="regimeSelector">
+          <!-- JS 渲染 4 个情景切换卡 -->
+        </div>
+
+        <div class="regime-detail-box" id="regimeDetailBox">
+          <!-- JS 渲染情景机制 + 3 列轮动泳道 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-note">
+        <strong>研究声明：</strong>本页面用于 5–10 年行业实证研究、政策文件核查与公司层级对照，所有公司案例仅作产业链结构剖析，不构成具体个股买卖或投资建议。
+      </div>
+      <div class="footer-meta">点击任意行业卡片直达「政策文件台账」与「头部 vs 新锐公司」</div>
+    </div>
+  </footer>
+
+  <!-- 底部轻量对比浮动条 -->
+  <div class="compare-dock" id="compareDock" hidden>
+    <div class="compare-dock-inner">
+      <div class="compare-dock-items" id="compareDockItems"></div>
+      <div class="compare-dock-actions">
+        <button class="btn-ghost" id="clearCompareBtn" type="button">清空</button>
+        <button class="btn-primary" id="dockOpenCompareBtn" type="button">开始横向对比</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧宽幅滑出：实证深度研报工作台（四页签） -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="dossier-drawer" id="dossierDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-sticky-head">
+      <div class="drawer-head-left" id="drawerMarketTag"></div>
+      <div class="drawer-head-actions">
+        <button class="btn-outline" id="drawerCompareBtn" type="button"></button>
+        <button class="icon-close-btn" id="closeDrawerBtn" type="button" aria-label="关闭档案">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-tabs-bar" id="drawerTabsBar" role="tablist" aria-label="档案章节切换">
+      <!-- JS 渲染四页签：四维实证 / 政策与新闻 / 头部与新锐公司 / 硬伤与指标 -->
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- JS 填充当前页签内容 -->
+    </div>
+  </aside>
+
+  <!-- 横向对比弹窗 -->
+  <div class="modal-backdrop" id="compareModalBackdrop" hidden></div>
+  <div class="compare-modal" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle" hidden>
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="compareModalTitle">跨市场行业四维横向对比</h2>
+        <p class="modal-sub">将 A 股主线与海外镜像行业放在同一坐标系下，对照政策锚点、头部/新锐标的与证伪风险。</p>
+      </div>
+      <button class="icon-close-btn" id="closeCompareModalBtn" type="button" aria-label="关闭对比弹窗">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="compareModalBody">
+      <!-- JS 渲染多行业叠加雷达图 + 对比表 -->
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="company_financials.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
