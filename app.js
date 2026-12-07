@@ -463,7 +463,7 @@
               </div>
               <div class="evidence-row">
                 <span class="evidence-label is-company">分层标的</span>
-                <span>头部：<strong class="evidence-value">${leaderNames}</strong> ｜ 新锐：<strong class="evidence-value">${challengerNames}</strong></span>
+                <span class="ev-segs"><span class="ev-seg">头部：<strong class="evidence-value">${leaderNames}</strong></span><span class="ev-seg is-second">新锐：<strong class="evidence-value">${challengerNames}</strong></span></span>
               </div>
             </div>
 
@@ -471,11 +471,13 @@
               <div class="card-quick-actions">
                 <button type="button" class="quick-jump-btn" data-jump-id="${ind.id}" data-jump-tab="policies">
                   ${UI_ICONS.doc}
-                  <span>政策台账 (${ind.policies.length})</span>
+                  <span>政策台账</span>
+                  <span class="qj-count">${ind.policies.length}</span>
                 </button>
                 <button type="button" class="quick-jump-btn" data-jump-id="${ind.id}" data-jump-tab="companies">
                   ${UI_ICONS.building}
-                  <span>头部与新锐 (${totalCompaniesCount(ind)})</span>
+                  <span>公司财报</span>
+                  <span class="qj-count">${totalCompaniesCount(ind)}</span>
                 </button>
               </div>
               <span class="card-open-cta">
@@ -724,7 +726,53 @@
     `;
 
     const canvasWrap = document.getElementById('matrixCanvasWrap');
-    canvasWrap.innerHTML = `<div class="mobile-pan-hint">← 左右滑动查看完整象限矩阵 · 点击气泡看公司财报 →</div>${svgHTML}`;
+    const quadDefs = [
+      { key: 'tl', title: '高壁垒 · 早期/拐点', sub: '高赔率潜伏区', color: '#2B665A', bg: '#EDF6F3', test: (i) => i.cycleX < 52 && i.landscapeY >= 75 },
+      { key: 'tr', title: '稳态寡头 · 现金牛', sub: '长期复利压舱区', color: '#2D5380', bg: '#EEF3F9', test: (i) => i.cycleX >= 52 && i.landscapeY >= 75 },
+      { key: 'bl', title: '早期验证 · 出清博弈', sub: '高波动精选区', color: '#A05930', bg: '#FAF3EE', test: (i) => i.cycleX < 52 && i.landscapeY < 75 },
+      { key: 'br', title: '成熟竞争 · 分化', sub: '重估值择时区', color: '#5D6C7D', bg: '#F4F3EE', test: (i) => i.cycleX >= 52 && i.landscapeY < 75 }
+    ];
+    const quadHTML = `
+      <div class="matrix-mobile-quads">
+        ${quadDefs
+          .map((q) => {
+            const list = items.filter(q.test).sort((a, b) => compositeScore(b) - compositeScore(a));
+            return `
+              <section class="mq-card" style="--mq-color:${q.color}; --mq-bg:${q.bg};">
+                <header class="mq-head">
+                  <div>
+                    <h4>${q.title}</h4>
+                    <p>${q.sub}</p>
+                  </div>
+                  <span class="mq-count">${list.length}</span>
+                </header>
+                ${
+                  list.length
+                    ? list
+                        .map((ind) => {
+                          const mk = getMarket(ind.market);
+                          return `
+                            <button type="button" class="mq-row" data-mq-open="${ind.id}">
+                              <span class="mq-dot" style="background:${mk.accent};"></span>
+                              <span class="mq-name">${SHORT_LABELS[ind.id] || ind.name}</span>
+                              <span class="mq-score">${compositeScore(ind).toFixed(1)}</span>
+                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5.5L15.5 12L9 18.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </button>
+                          `;
+                        })
+                        .join('')
+                    : `<p class="mq-empty">当前筛选下暂无行业</p>`
+                }
+              </section>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+    canvasWrap.innerHTML = `${svgHTML}${quadHTML}`;
+    canvasWrap.querySelectorAll('[data-mq-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openDrawer(btn.dataset.mqOpen, 'companies'));
+    });
 
     canvasWrap.querySelectorAll('.matrix-node').forEach((node) => {
       const id = node.dataset.matrixId;
@@ -830,7 +878,7 @@
               </div>
               <h4 class="lane-card-name">${ind.name}</h4>
               <p class="lane-card-note">${ind.analysis.rotation}</p>
-              <p style="margin:10px 0 0; font-size:14px; color:var(--brand); font-weight:600;">代表标的：${leaders} / 新锐 ${challenger} →</p>
+              <p style="margin:10px 0 0; font-size:14px; color:var(--brand); font-weight:600;">代表标的：<span style="white-space:nowrap;">${leaders}</span> · 新锐 <span style="white-space:nowrap;">${challenger} →</span></p>
             </button>
           `;
         })
@@ -993,10 +1041,10 @@
   function renderDrawerTabs(ind) {
     const tabsBar = document.getElementById('drawerTabsBar');
     const tabs = [
-      { id: 'overview', label: '四维实证', icon: UI_ICONS.radar, count: '4维' },
-      { id: 'policies', label: '政策文件与新闻', icon: UI_ICONS.doc, count: `${ind.policies.length}条` },
-      { id: 'companies', label: '头部 vs 潜力新公司', icon: UI_ICONS.building, count: `${totalCompaniesCount(ind)}家` },
-      { id: 'risks', label: '硬伤证伪与指标', icon: UI_ICONS.alert, count: `${ind.risks.length + ind.indicators.length}项` }
+      { id: 'overview', label: '四维实证', short: '概览', icon: UI_ICONS.radar, count: '4维' },
+      { id: 'policies', label: '政策文件与新闻', short: '政策', icon: UI_ICONS.doc, count: `${ind.policies.length}条` },
+      { id: 'companies', label: '头部 vs 潜力新公司', short: '公司', icon: UI_ICONS.building, count: `${totalCompaniesCount(ind)}家` },
+      { id: 'risks', label: '硬伤证伪与指标', short: '风险', icon: UI_ICONS.alert, count: `${ind.risks.length + ind.indicators.length}项` }
     ];
 
     tabsBar.innerHTML = tabs
@@ -1011,7 +1059,8 @@
             aria-selected="${active}"
           >
             ${t.icon}
-            <span>${t.label}</span>
+            <span class="tab-label-full">${t.label}</span>
+            <span class="tab-label-short">${t.short}</span>
             <span class="drawer-tab-count">${t.count}</span>
           </button>
         `;
@@ -1324,8 +1373,9 @@
                       deep
                         ? `
                           <div class="fin-mobile-row-nums">
-                            <div><span>25营收/净利</span><strong>${deep.metrics[0].v} / ${deep.metrics[1].v}</strong></div>
-                            <div><span>26动向</span><strong>${deep.metrics[2].v}</strong></div>
+                            <div><span>2025 营收</span><strong>${deep.metrics[0].v}</strong><em>${deep.metrics[0].sub}</em></div>
+                            <div><span>2025 归母净利</span><strong>${deep.metrics[1].v}</strong><em>${deep.metrics[1].sub.split('（')[0]}</em></div>
+                            <div class="is-wide"><span>2026 最新动向</span><strong>${deep.metrics[2].v}</strong><em>${deep.metrics[2].sub}</em></div>
                           </div>
                           <div class="fin-mobile-row-foot">
                             <span class="signal-badge is-${deep.signal.tone}" style="padding:3px 10px;">${deep.signal.label}</span>
@@ -1570,6 +1620,49 @@
           </div>
         </div>
 
+        <div class="compare-mobile-stack">
+          ${selected
+            .map((ind, idx) => {
+              const m = getMarket(ind.market);
+              return `
+                <article class="cms-card" style="--cms-color:${palette[idx]};">
+                  <header class="cms-head">
+                    <span class="cms-swatch"></span>
+                    <div>
+                      <p>${m.short} · 综合 ${compositeScore(ind).toFixed(1)}</p>
+                      <h4>${ind.name}</h4>
+                    </div>
+                  </header>
+                  <div class="cms-scores">
+                    <div><span>周期</span><strong>${ind.scores.cycle.toFixed(1)}</strong></div>
+                    <div><span>格局</span><strong>${ind.scores.landscape.toFixed(1)}</strong></div>
+                    <div><span>政策</span><strong>${ind.scores.policy.toFixed(1)}</strong></div>
+                    <div><span>轮动</span><strong>${ind.scores.rotation.toFixed(1)}</strong></div>
+                  </div>
+                  <div class="cms-block">
+                    <span>核心政策</span>
+                    ${ind.policies
+                      .map((p) => {
+                        const lk = buildPolicyLinks(p, ind.market);
+                        return `<a href="${lk.officialUrl}" target="_blank" rel="noopener noreferrer">${p.date} · ${p.docNo} ↗</a>`;
+                      })
+                      .join('')}
+                  </div>
+                  <div class="cms-block">
+                    <span>头部 / 新锐</span>
+                    <p><strong>${ind.companies.leaders.map((c) => c.name.split('（')[0]).join('、')}</strong></p>
+                    <p>${ind.companies.challengers.map((c) => c.name.split('（')[0]).join('、')}</p>
+                  </div>
+                  <div class="cms-block is-risk">
+                    <span>硬伤与证伪</span>
+                    ${ind.risks.map((r) => `<p>${r}</p>`).join('')}
+                  </div>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+
         <div class="compare-table-wrap">
           <table class="compare-table">
             <thead>
@@ -1654,6 +1747,7 @@
 
   function switchView(targetView, scrollTopOnMobile = false) {
     state.view = targetView;
+    document.body.dataset.view = targetView;
     document.querySelectorAll('.view-tab').forEach((btn) => {
       const active = btn.dataset.view === targetView;
       btn.classList.toggle('is-active', active);
@@ -1677,11 +1771,21 @@
     if (targetView === 'matrix') renderMatrix();
     if (targetView === 'rotation') renderRotation();
     if (scrollTopOnMobile && window.innerWidth <= 768) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   }
 
   function init() {
+    document.body.dataset.view = 'atlas';
+    const searchInputEl = document.getElementById('searchInput');
+    const applyPlaceholder = () => {
+      searchInputEl.placeholder =
+        window.innerWidth <= 768
+          ? '搜行业 / 公司 / 代码 / 文号'
+          : '搜行业、公司、股票代码或政策文号（如：北方华创、942号、L3）';
+    };
+    applyPlaceholder();
+    window.addEventListener('resize', applyPlaceholder);
     renderDimensionsStrip();
     renderMarketControls();
     renderAtlas();
